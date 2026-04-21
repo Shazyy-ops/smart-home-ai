@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXUS — Smart Home AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <!-- Animated background grid -->
+    <div class="bg-grid"></div>
+    <div class="scanline"></div>
+
+    <!-- ── HEADER ── -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">⬡</span>
+          <div>
+            <div class="logo-title">NEXUS</div>
+            <div class="logo-sub">Smart Home AI Controller</div>
+          </div>
+        </div>
+      </div>
+      <div class="header-center">
+        <div class="status-bar">
+          <div class="status-item" id="hdr-active">
+            <span class="dot dot-green"></span>
+            <span id="active-count">0</span> Active
+          </div>
+          <div class="status-item">
+            <span class="dot dot-yellow"></span>
+            <span id="power-usage">0W</span> Load
+          </div>
+          <div class="status-item" id="hdr-conflict">
+            <span class="dot dot-red"></span>
+            <span id="conflict-count">0</span> Conflicts
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="clock" id="clock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- ── MAIN GRID ── -->
+    <main class="main-grid">
+      <!-- Col 1: Devices -->
+      <section class="panel" id="devices-panel">
+        <div class="panel-header">
+          <span class="panel-icon">◈</span> DEVICE MATRIX
+          <span class="panel-badge" id="device-count-badge">10</span>
+        </div>
+        <div class="devices-grid" id="devices-container">
+          <!-- populated by JS -->
+        </div>
+      </section>
+
+      <!-- Col 2: BFS Network -->
+      <section class="panel" id="network-panel">
+        <div class="panel-header">
+          <span class="panel-icon">◎</span> NETWORK TOPOLOGY
+          <div class="panel-controls">
+            <select id="bfs-start" class="mini-select"></select>
+            <span style="color: var(--cyan)">→</span>
+            <select id="bfs-end" class="mini-select"></select>
+            <button class="mini-btn" onclick="findBFSPath()">TRACE</button>
+          </div>
+        </div>
+        <div id="bfs-path-display"></div>
+        <svg id="network-svg"></svg>
+      </section>
+
+      <!-- Col 3: Right column stacked -->
+      <div class="right-col">
+        <!-- CSP Status -->
+        <section class="panel" id="csp-panel">
+          <div class="panel-header">
+            <span class="panel-icon">⬡</span> CSP CONSTRAINTS
+          </div>
+          <div id="csp-content">
+            <div class="csp-ok">✓ No conflicts detected</div>
+          </div>
+        </section>
+
+        <!-- Greedy Recommendations -->
+        <section class="panel" id="greedy-panel">
+          <div class="panel-header">
+            <span class="panel-icon">◆</span> AI RECOMMENDATIONS
+          </div>
+          <div id="recommendations-content">
+            <div class="loading-text">Analyzing...</div>
+          </div>
+        </section>
+
+        <!-- Activity Log -->
+        <section class="panel" id="log-panel">
+          <div class="panel-header">
+            <span class="panel-icon">▸</span> ACTIVITY LOG
+            <button class="mini-btn" onclick="clearLog()">CLEAR</button>
+          </div>
+          <div id="log-content" class="log-scroll">
+            <div class="log-empty">No activity yet</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ── KNOWLEDGE BASE MODAL ── -->
+    <div class="modal-overlay" id="kb-overlay" onclick="closeKBModal()"></div>
+    <div class="modal" id="kb-modal">
+      <div class="modal-header">
+        <span>◈ KNOWLEDGE BASE — RULES ENGINE</span>
+        <button class="modal-close" onclick="closeKBModal()">✕</button>
+      </div>
+      <div class="kb-add-form">
+        <input class="kb-input" id="kb-device" placeholder="Device (e.g. AC)" />
+        <input
+          class="kb-input"
+          id="kb-condition"
+          placeholder="Condition (e.g. temp > 28)"
+        />
+        <input
+          class="kb-input"
+          id="kb-action"
+          placeholder="Action (e.g. turn_on)"
+        />
+        <button class="kb-add-btn" onclick="addRule()">+ ADD RULE</button>
+      </div>
+      <div id="kb-rules-list"></div>
+    </div>
+
+    <!-- KB Button floating -->
+    <button class="fab" onclick="openKBModal()" title="Knowledge Base">
+      <span>KB</span>
+    </button>
+
+    <!-- Toast notifications -->
+    <div id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+  </body>
+</html>
